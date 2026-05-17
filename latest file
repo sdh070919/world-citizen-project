@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>공정무역 소비 유형 테스트</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", Arial, sans-serif;
+      background: linear-gradient(135deg, #f4f7ff, #eefaf3);
+      color: #222;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: auto;
+      background: white;
+      border-radius: 28px;
+      padding: 35px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .description {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 14px;
+      background: #e7e7e7;
+      border-radius: 30px;
+      overflow: hidden;
+      margin-bottom: 35px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6ba8ff, #7be495);
+      transition: 0.3s;
+    }
+
+    .question-box {
+      animation: fade 0.4s ease;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0px);
+      }
+    }
+
+    .question-number {
+      color: #6b7280;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .question-title {
+      font-size: 1.3rem;
+      margin-bottom: 25px;
+      line-height: 1.5;
+    }
+
+    .option {
+      width: 100%;
+      border: none;
+      padding: 18px;
+      margin-bottom: 14px;
+      border-radius: 18px;
+      background: #f3f6fb;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 15px;
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    .option:hover {
+      background: #dce9ff;
+      transform: translateY(-2px);
+    }
+
+    #result {
+      display: none;
+      text-align: center;
+      animation: fade 0.5s ease;
+    }
+
+    .result-card {
+      margin-top: 25px;
+      background: linear-gradient(135deg, #eef4ff, #f0fff5);
+      border-radius: 24px;
+      padding: 35px;
+    }
+
+    .emoji {
+      font-size: 70px;
+      margin-bottom: 10px;
+    }
+
+    .type-code {
+      font-size: 18px;
+      color: #4f46e5;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .type-name {
+      font-size: 2rem;
+      margin: 10px 0;
+    }
+
+    .type-desc {
+      line-height: 1.8;
+      color: #444;
+      margin-top: 20px;
+    }
+
+    .tag-box {
+      margin-top: 25px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: white;
+      border-radius: 30px;
+      padding: 8px 14px;
+      margin: 5px;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .button-group {
+      margin-top: 30px;
+    }
+
+    .action-btn {
+      border: none;
+      padding: 14px 22px;
+      border-radius: 14px;
+      cursor: pointer;
+      margin: 8px;
+      font-size: 15px;
+      transition: 0.2s;
+    }
+
+    .restart {
+      background: #4f7cff;
+      color: white;
+    }
+
+    .share {
+      background: #1f2937;
+      color: white;
+    }
+
+    .action-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 24px;
+      }
+
+      .question-title {
+        font-size: 1.1rem;
+      }
+
+      .type-name {
+        font-size: 1.6rem;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>🌍 공정무역 소비 유형 테스트</h1>
+
+  <p class="description">
+    당신의 소비 습관은 세상을 어떻게 바꾸고 있을까요?<br>
+    질문에 답하고 당신만의 공정무역 시민 유형을 확인해보세요.
+  </p>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progress"></div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div id="result">
+
+    <h2>당신의 유형은...</h2>
+
+    <div class="result-card">
+
+      <div class="emoji" id="emoji"></div>
+
+      <div class="type-code" id="typeCode"></div>
+
+      <div class="type-name" id="typeName"></div>
+
+      <p class="type-desc" id="typeDesc"></p>
+
+      <div class="tag-box" id="tags"></div>
+
+    </div>
+
+    <div class="button-group">
+      <button class="action-btn restart" onclick="location.reload()">
+        다시 테스트하기
+      </button>
+
+      <button class="action-btn share" onclick="shareResult()">
+        결과 공유하기
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+  {
+    q: "카페에서 커피를 고를 때 더 중요하게 보는 것은?",
+    a: [
+      { text: "생산자의 노동 환경", type: "P" },
+      { text: "환경 보호 여부", type: "E" }
+    ]
+  },
+
+  {
+    q: "공정무역 제품이 더 비싸다면?",
+    a: [
+      { text: "가격 차이를 분석해본다", type: "L" },
+      { text: "가치가 있다면 구매한다", type: "A" }
+    ]
+  },
+
+  {
+    q: "사회 문제 영상을 봤을 때 당신은?",
+    a: [
+      { text: "원인과 데이터를 찾아본다", type: "L" },
+      { text: "바로 행동해야겠다고 느낀다", type: "F" }
+    ]
+  },
+
+  {
+    q: "친구가 노동 착취 브랜드 제품을 샀다면?",
+    a: [
+      { text: "조심스럽게 설명해준다", type: "P" },
+      { text: "대체 브랜드를 추천한다", type: "A" }
+    ]
+  },
+
+  {
+    q: "더 끌리는 활동은?",
+    a: [
+      { text: "사회 문제 토론", type: "L" },
+      { text: "캠페인·플로깅 참여", type: "S" }
+    ]
+  },
+
+  {
+    q: "기업이 가장 우선시해야 하는 것은?",
+    a: [
+      { text: "사람에 대한 책임", type: "P" },
+      { text: "환경 지속 가능성", type: "E" }
+    ]
+  },
+
+  {
+    q: "환경 보호를 위해 당신은?",
+    a: [
+      { text: "개인 소비 습관을 바꾼다", type: "I" },
+      { text: "주변 사람들과 함께 움직인다", type: "S" }
+    ]
+  },
+
+  {
+    q: "공정무역을 알리는 방법으로 더 효과적인 것은?",
+    a: [
+      { text: "정보와 데이터 제공", type: "L" },
+      { text: "공감되는 스토리 전달", type: "F" }
+    ]
+  },
+
+  {
+    q: "쇼핑할 때 당신은?",
+    a: [
+      { text: "꼼꼼히 비교 후 구매", type: "I" },
+      { text: "좋은 취지라면 바로 실천", type: "A" }
+    ]
+  },
+
+  {
+    q: "세계 시민에게 가장 중요한 태도는?",
+    a: [
+      { text: "깊이 이해하기", type: "L" },
+      { text: "직접 변화 만들기", type: "S" }
+    ]
+  }
+
+];
+
+const results = {
+
+  "PLIS": {
+    emoji: "🔎",
+    name: "윤리적 탐구자",
+    desc: "당신은 사회 문제를 깊이 분석하며 공정한 소비를 고민하는 유형입니다. 단순한 감정이 아니라 구조적인 문제까지 이해하려고 노력합니다.",
+    tags: ["#분석적", "#신중한소비", "#사회문제탐구"]
+  },
+
+  "EFAS": {
+    emoji: "🌱",
+    name: "지속가능 행동가",
+    desc: "당신은 환경과 사회를 위해 실제 행동을 실천하는 유형입니다. 소비를 통해 세상을 바꿀 수 있다고 믿습니다.",
+    tags: ["#친환경", "#실천형", "#캠페인러"]
+  },
+
+  "PFIS": {
+    emoji: "☕",
+    name: "공감 기반 실천러",
+    desc: "당신은 사람들의 삶에 공감하며 윤리적인 소비를 실천하려는 유형입니다. 따뜻한 공감 능력이 강점입니다.",
+    tags: ["#공감능력", "#가치소비", "#따뜻한시민"]
+  },
+
+  "ELAI": {
+    emoji: "📦",
+    name: "현실적 전략가",
+    desc: "당신은 지속 가능성과 현실적인 선택 사이의 균형을 중요하게 생각합니다. 실현 가능한 변화를 추구합니다.",
+    tags: ["#현실주의", "#균형형", "#합리적소비"]
+  }
+
+};
+
+let scores = {
+  P: 0,
+  E: 0,
+  L: 0,
+  F: 0,
+  I: 0,
+  S: 0,
+  A: 0
+};
+
+let current = 0;
+
+const quiz = document.getElementById("quiz");
+
+function updateProgress() {
+  const percent = (current / questions.length) * 100;
+  document.getElementById("progress").style.width = percent + "%";
+}
+
+function showQuestion() {
+
+  updateProgress();
+
+  if(current >= questions.length){
+    showResult();
+    return;
+  }
+
+  const q = questions[current];
+
+  quiz.innerHTML = `
+    <div class="question-box">
+
+      <div class="question-number">
+        QUESTION ${current + 1} / ${questions.length}
+      </div>
+
+      <div class="question-title">
+        ${q.q}
+      </div>
+
+      ${q.a.map(option => `
+        <button class="option" onclick="choose('${option.type}')">
+          ${option.text}
+        </button>
+      `).join("")}
+
+    </div>
+  `;
+}
+
+function choose(type){
+  scores[type]++;
+  current++;
+  showQuestion();
+}
+
+function showResult(){
+
+  quiz.style.display = "none";
+
+  document.getElementById("result").style.display = "block";
+
+  const resultCode =
+    (scores.P >= scores.E ? "P" : "E") +
+    (scores.L >= scores.F ? "L" : "F") +
+    (scores.I >= scores.S ? "I" : "S") +
+    (scores.A >= 2 ? "A" : "S");
+
+  let result = results[resultCode];
+
+  if(!result){
+    result = {
+      emoji: "🌍",
+      name: "균형형 시민",
+      desc: "당신은 다양한 가치를 균형 있게 고려하는 시민입니다. 상황에 따라 유연하게 판단하는 능력이 있습니다.",
+      tags: ["#균형형", "#세계시민", "#공정무역"]
+    };
+  }
+
+  document.getElementById("emoji").innerText = result.emoji;
+  document.getElementById("typeCode").innerText = resultCode;
+  document.getElementById("typeName").innerText = result.name;
+  document.getElementById("typeDesc").innerText = result.desc;
+
+  document.getElementById("tags").innerHTML =
+    result.tags.map(tag => `
+      <span class="tag">${tag}</span>
+    `).join("");
+
+  updateProgress();
+}
+
+function shareResult(){
+
+  const type = document.getElementById("typeName").innerText;
+
+  const text =
+`나는 "${type}" 유형!
+🌍 공정무역 소비 유형 테스트 해보기`;
+
+  navigator.clipboard.writeText(text);
+
+  alert("결과가 복사되었습니다!");
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
